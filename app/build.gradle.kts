@@ -35,11 +35,20 @@ android {
         jvmTarget = "11"
     }
     buildFeatures {
+        viewBinding = true
         compose = true
     }
 }
 
 dependencies {
+
+    // Navigation Compose
+
+    implementation(platform(libs.androidx.compose.bom))
+    implementation("androidx.compose.runtime:runtime-livedata:1.5.1") // se necessário
+
+    implementation("androidx.navigation:navigation-compose:2.7.3")
+
     // Retrofit + Gson
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
     implementation("com.squareup.retrofit2:converter-gson:2.9.0")

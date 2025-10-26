@@ -4,44 +4,45 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import com.example.projeto_filmes.ui.theme.Projeto_filmesTheme
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.example.projeto_filmes.data.api.ApiClient
+import com.example.projeto_filmes.data.api.MovieApiService
+import com.example.projeto_filmes.data.repository.MovieRepository
+import com.example.projeto_filmes.ui.list.MovieListScreen
+import com.example.projeto_filmes.ui.list.MovieListViewModel
+import com.example.projeto_filmes.data.viewmodel.MovieListViewModelFactory
+import com.example.projeto_filmes.ui.detail.MovieDetailScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            Projeto_filmesTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+            val navController = rememberNavController()
+
+            // cria instâncias necessárias
+            val api = ApiClient.retrofit.create(MovieApiService::class.java)
+            val repository = MovieRepository(api)
+            val factory = MovieListViewModelFactory(repository)
+            val movieListViewModel: MovieListViewModel = viewModel(factory = factory)
+
+            NavHost(navController, startDestination = "list") {
+                composable("list") {
+                    MovieListScreen(navController, movieListViewModel)
+                }
+                composable("detail/{movieId}") { backStackEntry ->
+                    val movieId = backStackEntry.arguments?.getString("movieId")
+                    val movies by movieListViewModel.movies.collectAsState()
+                    val movie = movies.find { it.id == movieId }
+
+                    if (movie != null) MovieDetailScreen(movie)
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    Projeto_filmesTheme {
-        Greeting("Android")
     }
 }
