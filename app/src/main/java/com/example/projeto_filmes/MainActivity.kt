@@ -3,44 +3,48 @@ package com.example.projeto_filmes
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import com.example.projeto_filmes.data.api.ApiClient
-import com.example.projeto_filmes.data.api.MovieApiService
-import com.example.projeto_filmes.data.repository.MovieRepository
+import com.example.projeto_filmes.data.viewmodel.MovieFormScreen
+import com.example.projeto_filmes.ui.detail.MovieDetailScreenWrapper
 import com.example.projeto_filmes.ui.list.MovieListScreen
 import com.example.projeto_filmes.ui.list.MovieListViewModel
-import com.example.projeto_filmes.data.viewmodel.MovieListViewModelFactory
-import com.example.projeto_filmes.ui.detail.MovieDetailScreen
 
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+
+        // Inicializa ViewModel offline
+        val viewModel = MovieListViewModel()
+
         setContent {
             val navController = rememberNavController()
 
-            // cria instâncias necessárias
-            val api = ApiClient.retrofit.create(MovieApiService::class.java)
-            val repository = MovieRepository(api)
-            val factory = MovieListViewModelFactory(repository)
-            val movieListViewModel: MovieListViewModel = viewModel(factory = factory)
+            Surface(color = MaterialTheme.colorScheme.background) {
+                NavHost(navController = navController, startDestination = "list") {
 
-            NavHost(navController, startDestination = "list") {
-                composable("list") {
-                    MovieListScreen(navController, movieListViewModel)
-                }
-                composable("detail/{movieId}") { backStackEntry ->
-                    val movieId = backStackEntry.arguments?.getString("movieId")
-                    val movies by movieListViewModel.movies.collectAsState()
-                    val movie = movies.find { it.id == movieId }
+                    // Lista de filmes
+                    composable("list") {
+                        MovieListScreen(viewModel = viewModel, navController = navController)
+                    }
 
-                    if (movie != null) MovieDetailScreen(movie)
+                    // Detalhe do filme
+                    composable("detail/{movieId}") { backStackEntry ->
+                        val movieId = backStackEntry.arguments?.getString("movieId")
+                        movieId?.let {
+                            MovieDetailScreenWrapper(movieId = it, viewModel = viewModel)
+                        }
+                    }
+
+                    // Formulário para novo/editar filme
+                    composable("form/{movieId?}") { backStackEntry ->
+                        val movieId = backStackEntry.arguments?.getString("movieId")
+                        MovieFormScreen(movieId = movieId, viewModel = viewModel, navController = navController)
+                    }
                 }
             }
         }

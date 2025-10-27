@@ -31,8 +31,9 @@ class MovieAdapter : ListAdapter<Movie, MovieAdapter.MovieViewHolder>(MovieDiffC
         fun bind(movie: Movie) {
             title.text = movie.title
             overview.text = movie.overview
-            poster.load("https://image.tmdb.org/t/p/w500${movie.poster_path}")
+            poster.load("https://image.tmdb.org/t/p/w500${movie.posterPath}")
         }
+
     }
 
     class MovieDiffCallback : DiffUtil.ItemCallback<Movie>() {

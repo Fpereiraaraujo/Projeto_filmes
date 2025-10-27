@@ -6,10 +6,12 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.projeto_filmes.data.api.ApiClient
+import com.example.projeto_filmes.data.api.MovieApiService
+import com.example.projeto_filmes.data.repository.MovieRepository
+import com.example.projeto_filmes.data.viewmodel.MovieListViewModelFactory
 import com.example.projeto_filmes.databinding.FragmentMovieListBinding
-import kotlinx.coroutines.launch
 
 class MovieListFragment : Fragment() {
 
@@ -26,21 +28,27 @@ class MovieListFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        // Inicializa o ViewModel
-        viewModel = ViewModelProvider(this)[MovieListViewModel::class.java]
+        super.onViewCreated(view, savedInstanceState)
 
+        // Configura API e Repository
+        val api = ApiClient.retrofit.create(MovieApiService::class.java)
+        val repository = MovieRepository(api)
+
+        // Factory corrigida para aceitar Repository
+        val factory = MovieListViewModelFactory(repository)
+        viewModel = ViewModelProvider(this, factory)[MovieListViewModel::class.java]
+
+        // Configura RecyclerView
         val adapter = MovieAdapter()
         binding.recyclerView.layoutManager = LinearLayoutManager(requireContext())
         binding.recyclerView.adapter = adapter
 
-        // Observa a lista de filmes
-        lifecycleScope.launch {
-            viewModel.movies.collect {
-                adapter.submitList(it)
-            }
+        // Observa lista de filmes
+        viewModel.movies.observe(viewLifecycleOwner) { movies ->
+            adapter.submitList(movies)
         }
 
-        // 🔑 Chama o carregamento de filmes
-        viewModel.loadMovies("SUA_API_KEY_AQUI")
+        // Carrega filmes da API
+        viewModel.fetchMovies()
     }
 }
