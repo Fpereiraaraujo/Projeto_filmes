@@ -1,58 +1,51 @@
 package com.example.projeto_filmes.ui.theme
 
-import android.app.Activity
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
+
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+
+// Tema claro (branco com vermelho)
+private val LightColors = lightColorScheme(
+    primary = Vermelho,
+    onPrimary = Branco,
+    secondary = Preto,
+    onSecondary = Branco,
+    background = Branco,
+    onBackground = Preto,
+    surface = Branco,
+    onSurface = Preto,
+    error = VermelhoEscuro,
+    onError = Branco
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+// Tema escuro (preto com vermelho)
+private val DarkColors = darkColorScheme(
+    primary = Vermelho,
+    onPrimary = Branco,
+    secondary = VermelhoEscuro,
+    onSecondary = Branco,
+    background = Preto,
+    onBackground = Branco,
+    surface = CinzaFundo,
+    onSurface = Branco,
+    error = VermelhoEscuro,
+    onError = Branco
 )
 
+// Encapsula o tema do app
 @Composable
-fun Projeto_filmesTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+fun FilmesAppTheme(
+    darkTheme: Boolean = true,     // escuro por padrão
+    dynamicColor: Boolean = false, // mantemos a paleta fixa do app
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
+    val colors = if (darkTheme) DarkColors else LightColors
     MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
+        colorScheme = colors,
+        typography = MaterialTheme.typography,
         content = content
     )
 }
