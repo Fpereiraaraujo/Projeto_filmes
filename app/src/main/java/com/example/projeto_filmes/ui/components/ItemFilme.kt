@@ -1,11 +1,14 @@
 package com.example.projeto_filmes.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.projeto_filmes.data.local.Filme
@@ -19,13 +22,30 @@ fun ItemFilme(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { aoEditar(filme) },
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+            .padding(vertical = 4.dp),
+        elevation = CardDefaults.cardElevation(4.dp)
     ) {
-        Column(Modifier.padding(12.dp)) {
-            Text("Título: ${filme.titulo}")
-            Text("Diretor: ${filme.diretor}")
-            Text("Ano: ${filme.ano}")
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = filme.titulo, style = MaterialTheme.typography.titleMedium)
+                Text(text = "Diretor: ${filme.diretor}", style = MaterialTheme.typography.bodyMedium)
+                Text(text = "Ano: ${filme.ano}", style = MaterialTheme.typography.bodyMedium)
+            }
+
+            Row {
+                IconButton(onClick = { aoEditar(filme) }) {
+                    Icon(Icons.Filled.Edit, contentDescription = "Editar")
+                }
+                IconButton(onClick = { aoExcluir(filme) }) {
+                    Icon(Icons.Filled.Delete, contentDescription = "Excluir")
+                }
+            }
         }
     }
 }
